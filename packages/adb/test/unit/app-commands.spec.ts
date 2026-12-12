@@ -524,6 +524,16 @@ package:com.android.chrome`;
     });
   });
 
+  for (const eol of ['\n', '\r\n']) {
+    it(`parses resource dumps with ${eol === '\n' ? 'LF' : 'CRLF'} line endings`, function () {
+      const aapt = ['config (default):', 'resource 0x7f0c0215 app:string/title: t=0x03', '(string16) "Home"'];
+      assert.deepStrictEqual(parseAaptStrings(aapt.join(eol), '(default)'), {title: 'Home'});
+
+      const aapt2 = ['resource 0x7f0c0215 string/title', '() "First', '  second"', '(fr) "Accueil"'];
+      assert.deepStrictEqual(parseAapt2Strings(aapt2.join(eol), ''), {title: 'First\\nsecond'});
+    });
+  }
+
   describe('parseAaptStrings', function () {
     it('should parse strings received from aapt output', function () {
       const aaptOutput = `
